@@ -31,12 +31,13 @@
         border-left-style: hidden;
     }
     .classificacio-daus {
-        width: 30px;
+        width: 40px;
         border-right-style: hidden;
     }
     .classificacio-increment {
-        width: 35px;
+        width: 45px;
         border-left-style: hidden;
+        color: gray;
     }
     .classificacio-grup {
         width: 70px;
@@ -286,7 +287,7 @@
                 fila.appendChild(cella_jugador);
 
                 var cella_daus = document.createElement("td");
-                cella_daus.innerHTML = ultim[afegir].toString();
+                cella_daus.innerHTML = escriure_daus(ultim[afegir]);
                 cella_daus.classList = ["classificacio-daus"];
                 fila.appendChild(cella_daus);
 
@@ -299,9 +300,9 @@
                     increment = ultim[afegir]-50;
                 }
                 if (increment > 0) {
-                    cella_increment.innerHTML = "(+" + increment.toString() + ")";
+                    cella_increment.innerHTML = "+" + escriure_daus(increment);
                 } else if (increment < 0) {
-                    cella_increment.innerHTML = "(" + increment.toString() + ")";
+                    cella_increment.innerHTML = escriure_daus(increment);
                 }
                 fila.append(cella_increment);
 
@@ -335,6 +336,23 @@
             }
             actualitzar_taula_regional();
         }
+
+        function escriure_daus(daus) {
+            var part_entera, part_decimal;
+            if (daus >= 0) {
+                part_entera = Math.floor(daus);
+                part_decimal = Math.round(10*(daus-part_entera));
+            } else {
+                part_entera = -Math.floor(-daus);
+                part_decimal = Math.round(10*(part_entera-daus));
+            }
+            if (part_decimal == 0) {
+                return part_entera.toString()
+            } else {
+                return part_entera.toString() + "<sub><sub>." + part_decimal.toString() + "</sub></sub>";
+            }
+        }
+
     </script>
 </body>
 </html>
