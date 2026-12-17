@@ -33,110 +33,164 @@ function calcular_rdp(_partides, show=null) {
 			for (var j = 0; j < partida.jugadors.length; j ++) {
 				nou_rdp[partida.jugadors[j]] = 0;
 			}
-			for (var j = 0; j < partida.jugadors.length; j ++) {
-				for (var k = 0; k < j; k ++) {
-					if (puntuacio_partida[partida.jugadors[j]] < puntuacio_partida[partida.jugadors[k]]) {
-						nou_rdp[partida.jugadors[j]] --;
-						nou_rdp[partida.jugadors[k]] ++;
-						if (i == show) {
-							console.log(partida.jugadors[k] + " +1 | " + partida.jugadors[j] + " -1");
-						}
-						if (partida.sistema_daus == 1 || partida.sistema_daus == 2) {
-							if (lliga[partida.jugadors[k]] > lliga[partida.jugadors[j]]) {								
-								nou_rdp[partida.jugadors[j]] --;
-								nou_rdp[partida.jugadors[k]] ++;
+			if (partida.sistema_daus == 1 || partida.sistema_daus == 2 || partida.sistema_daus == 3) {
+				for (var j = 0; j < partida.jugadors.length; j ++) {
+					for (var k = 0; k < j; k ++) {
+						if (puntuacio_partida[partida.jugadors[j]] < puntuacio_partida[partida.jugadors[k]]) {
+							nou_rdp[partida.jugadors[j]] --;
+							nou_rdp[partida.jugadors[k]] ++;
+							if (i == show) {
+								console.log(partida.jugadors[k] + " +1 | " + partida.jugadors[j] + " -1");
 							}
-						}
-					} else if (puntuacio_partida[partida.jugadors[k]] < puntuacio_partida[partida.jugadors[j]]) {
-						nou_rdp[partida.jugadors[k]] --;
-						nou_rdp[partida.jugadors[j]] ++;
-						if (i == show) {
-							console.log(partida.jugadors[j] + " +1 | " + partida.jugadors[k] + " -1");
-						}
-						if (partida.sistema_daus == 1 || partida.sistema_daus == 2) {
-							if (lliga[partida.jugadors[j]] > lliga[partida.jugadors[k]]) {
-								nou_rdp[partida.jugadors[k]] --;
-								nou_rdp[partida.jugadors[j]] ++;
+							if (partida.sistema_daus == 1 || partida.sistema_daus == 2) {
+								if (lliga[partida.jugadors[k]] > lliga[partida.jugadors[j]]) {								
+									nou_rdp[partida.jugadors[j]] --;
+									nou_rdp[partida.jugadors[k]] ++;
+								}
+							}
+						} else if (puntuacio_partida[partida.jugadors[k]] < puntuacio_partida[partida.jugadors[j]]) {
+							nou_rdp[partida.jugadors[k]] --;
+							nou_rdp[partida.jugadors[j]] ++;
+							if (i == show) {
+								console.log(partida.jugadors[j] + " +1 | " + partida.jugadors[k] + " -1");
+							}
+							if (partida.sistema_daus == 1 || partida.sistema_daus == 2) {
+								if (lliga[partida.jugadors[j]] > lliga[partida.jugadors[k]]) {
+									nou_rdp[partida.jugadors[k]] --;
+									nou_rdp[partida.jugadors[j]] ++;
+								}
 							}
 						}
 					}
 				}
-			}
-			if (partida.sistema_daus == null || partida.sistema_daus == 3) {
+				if (partida.sistema_daus == null || partida.sistema_daus == 3) {
+					for (var j = 0; j < partida.jugadors.length; j ++) {
+						var jugador = partida.jugadors[j];
+						var max = null;
+						var millors = [];
+						for (var k = 0; k < partida.jugadors.length; k ++) {
+							if (lliga[jugador] < lliga[partida.jugadors[k]] && puntuacio_partida[jugador] < puntuacio_partida[partida.jugadors[k]]) {
+								if (max == null || puntuacio_partida[partida.jugadors[k]] > max) {
+									max = puntuacio_partida[partida.jugadors[k]];
+									millors = [partida.jugadors[k]];
+								} else if (puntuacio_partida[partida.jugadors[k]] == max) {
+									millors.push(partida.jugadors[k]);
+								}
+							}
+						}
+						if (max != null) {
+							nou_rdp[jugador] -= 1;
+							if (show == i) {
+								console.log(jugador + " -1");
+							}
+							for (var k = 0; k < millors.length; k ++) {
+								nou_rdp[millors[k]] += 1/millors.length;
+								if (show == i) {
+									console.log(millors[k] + " +" + (1/millors.length).toString());
+								}
+							}
+						}
+					}
+				}
+				var mitjana_taula = 0;
+				for (var j = 0; j < partida.jugadors.length; j ++) {
+					mitjana_taula += puntuacio_partida[partida.jugadors[j]];
+				}
+				mitjana_taula = mitjana_taula/partida.jugadors.length;
+				if (show == i) {
+					console.log("Mitjana taula: " + mitjana_taula.toString());
+				}
+				for (var j = 0; j < partida.jugadors.length; j ++) {
+					if (partida.sistema_daus == 1) {
+						nou_rdp[partida.jugadors[j]] += 10*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula - 1);
+						if (show == i) {
+							console.log(partida.jugadors[j] + ": " + (10*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula - 1)).toString());
+						}
+					} else if (partida.sistema_daus == 2) {
+						nou_rdp[partida.jugadors[j]] += 3*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula - 1);
+						if (show == i) {
+							console.log(partida.jugadors[j] + ": " + (3*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula - 1)).toString());
+						}
+					} else if (partida.sistema_daus == 3 || partida.sistema_daus == null) {
+						nou_rdp[partida.jugadors[j]] += 5*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula - 1);
+						if (show == i) {
+							console.log(partida.jugadors[j] + ": " + (5*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula - 1)).toString());
+						}
+					}
+				}
+				if (partida.multiplicador_rdp != null) {
+					for (var j = 0; j < partida.jugadors.length; j ++) {
+						nou_rdp[partida.jugadors[j]] *= partida.multiplicador_rdp;
+					}
+				}
+
+				for (var j = 0; j < partida.jugadors.length; j ++) {
+					var increment = 0;
+					if (partida.sistema_daus == 1) {
+						increment = Math.round(nou_rdp[partida.jugadors[j]]);
+					} else if (partida.sistema_daus == 2 || partida.sistema_daus == 3 || partida.sistema_daus == null) {
+						increment = Math.round(nou_rdp[partida.jugadors[j]]);
+						if (increment <= -5 && (partida.multiplicador_rdp == 1 || partida.multiplicador_rdp == null)) {
+							if (show == i) {
+								console.log("Punt de gràcia: " + partida.jugadors[j] + " +1");
+							}
+							increment ++;
+						}
+					}
+					rdp[partida.jugadors[j]] += increment;
+				}
+			} else if (partida.sistema_daus == 4 || partida.sistema_daus == null) {
+				// càlcul rdp
+				var lliga = calcular_lliga(rdp);
+				var nou_rdp = {};
+				for (var j = 0; j < partida.jugadors.length; j ++) {
+					nou_rdp[partida.jugadors[j]] = 0;
+				}
+
+				// segons posició partida & segons mitjana taula
+				var mitjana_taula = 0;
+				for (var j = 0; j < partida.jugadors.length; j ++) {
+					mitjana_taula += puntuacio_partida[partida.jugadors[j]];
+					for (var k = 0; k < j; k ++) {
+						if (puntuacio_partida[partida.jugadors[j]] < puntuacio_partida[partida.jugadors[k]]) {
+							nou_rdp[partida.jugadors[j]] -= 1;
+							nou_rdp[partida.jugadors[k]] += 1;
+						} else if (puntuacio_partida[partida.jugadors[k]] < puntuacio_partida[partida.jugadors[j]]) {
+							nou_rdp[partida.jugadors[k]] -= 1;
+							nou_rdp[partida.jugadors[j]] += 1;
+						}
+					}
+				}
+				mitjana_taula = mitjana_taula/partida.jugadors.length;
+				for (var j = 0; j < partida.jugadors.length; j ++) {
+					nou_rdp[partida.jugadors[j]] = 2/(partida.jugadors.length-1)*nou_rdp[partida.jugadors[j]] + 3*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula-1);
+				}
+
+				// segons grup (capdavanter, boldró, cua)
 				for (var j = 0; j < partida.jugadors.length; j ++) {
 					var jugador = partida.jugadors[j];
-					var max = null;
-					var millors = [];
+					var guanyen = [];
+					var puntuacio_guanyen = null;
 					for (var k = 0; k < partida.jugadors.length; k ++) {
-						if (lliga[jugador] < lliga[partida.jugadors[k]] && puntuacio_partida[jugador] < puntuacio_partida[partida.jugadors[k]]) {
-							if (max == null || puntuacio_partida[partida.jugadors[k]] > max) {
-								max = puntuacio_partida[partida.jugadors[k]];
-								millors = [partida.jugadors[k]];
-							} else if (puntuacio_partida[partida.jugadors[k]] == max) {
-								millors.push(partida.jugadors[k]);
+						if (k != j && lliga[partida.jugadors[k]] > lliga[jugador] && puntuacio_partida[partida.jugadors[k]] > puntuacio_partida[jugador]) {
+							if (puntuacio_guanyen == null || puntuacio_partida[partida.jugadors[k]] > puntuacio_guanyen) {
+								guanyen = partida.jugadors[k];
+							} else if (puntuacio_partida[partida.jugadors[k]] == puntuacio_guanyen) {
+								guanyen.append(partida.jugadors[k]);
 							}
 						}
 					}
-					if (max != null) {
+					for (var k = 0; k < guanyen.length; k ++) {
+						nou_rdp[guanyen[k]] += 1/guanyen.length;
+					}
+					if (guanyen.length > 0) {
 						nou_rdp[jugador] -= 1;
-						if (show == i) {
-							console.log(jugador + " -1");
-						}
-						for (var k = 0; k < millors.length; k ++) {
-							nou_rdp[millors[k]] += 1/millors.length;
-							if (show == i) {
-								console.log(millors[k] + " +" + (1/millors.length).toString());
-							}
-						}
 					}
 				}
-			}
-			var mitjana_taula = 0;
-			for (var j = 0; j < partida.jugadors.length; j ++) {
-				mitjana_taula += puntuacio_partida[partida.jugadors[j]];
-			}
-			mitjana_taula = mitjana_taula/partida.jugadors.length;
-			if (show == i) {
-				console.log("Mitjana taula: " + mitjana_taula.toString());
-			}
-			for (var j = 0; j < partida.jugadors.length; j ++) {
-				if (partida.sistema_daus == 1) {
-					nou_rdp[partida.jugadors[j]] += 10*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula - 1);
-					if (show == i) {
-						console.log(partida.jugadors[j] + ": " + (10*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula - 1)).toString());
-					}
-				} else if (partida.sistema_daus == 2) {
-					nou_rdp[partida.jugadors[j]] += 3*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula - 1);
-					if (show == i) {
-						console.log(partida.jugadors[j] + ": " + (3*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula - 1)).toString());
-					}
-				} else if (partida.sistema_daus == 3 || partida.sistema_daus == null) {
-					nou_rdp[partida.jugadors[j]] += 5*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula - 1);
-					if (show == i) {
-						console.log(partida.jugadors[j] + ": " + (5*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula - 1)).toString());
-					}
-				}
-			}
-			if (partida.multiplicador_rdp != null) {
-				for (var j = 0; j < partida.jugadors.length; j ++) {
-					nou_rdp[partida.jugadors[j]] *= partida.multiplicador_rdp;
-				}
-			}
 
-			for (var j = 0; j < partida.jugadors.length; j ++) {
-				var increment = 0;
-				if (partida.sistema_daus == 1) {
-					increment = Math.round(nou_rdp[partida.jugadors[j]]);
-				} else if (partida.sistema_daus == 2 || partida.sistema_daus == 3 || partida.sistema_daus == null) {
-					increment = Math.round(nou_rdp[partida.jugadors[j]]);
-					if (increment <= -5 && (partida.multiplicador_rdp == 1 || partida.multiplicador_rdp == null)) {
-						if (show == i) {
-							console.log("Punt de gràcia: " + partida.jugadors[j] + " +1");
-						}
-						increment ++;
-					}
+				for (var j = 0; j < partida.jugadors.length; j ++) {
+					rdp[partida.jugadors[j]] = Math.round(10*(rdp[partida.jugadors[j]] + nou_rdp[partida.jugadors[j]]))/10;
 				}
-				rdp[partida.jugadors[j]] += increment;
 			}
 			if (show == i) {
 				console.log(nou_rdp);
