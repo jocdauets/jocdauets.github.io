@@ -163,7 +163,11 @@ function calcular_rdp(_partides, show=null) {
 				}
 				mitjana_taula = mitjana_taula/partida.jugadors.length;
 				for (var j = 0; j < partida.jugadors.length; j ++) {
-					nou_rdp[partida.jugadors[j]] = 2/(partida.jugadors.length-1)*nou_rdp[partida.jugadors[j]] + 3*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula-1);
+					if (partida.jugadors.length == 2) {
+						nou_rdp[partida.jugadors[j]] = nou_rdp[partida.jugadors[j]] + 3*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula-1);
+					} else {
+						nou_rdp[partida.jugadors[j]] = 2/(partida.jugadors.length-1)*nou_rdp[partida.jugadors[j]] + 3*(puntuacio_partida[partida.jugadors[j]]/mitjana_taula-1);
+					}
 				}
 
 				// segons grup (capdavanter, boldró, cua)
